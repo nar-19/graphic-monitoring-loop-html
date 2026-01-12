@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks AutoML: The Continuous Monitoring Loop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F7FA;
+            color: #1B3139;
+        }
+        
+        /* Databricks-inspired Palette */
+        .brand-orange { color: #FF3621; }
+        .bg-brand-orange { background-color: #FF3621; }
+        .brand-navy { color: #1B3139; }
+        .bg-brand-navy { background-color: #1B3139; }
+        
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Custom Arrow paths for the cycle */
+        .arrow-connector {
+            position: absolute;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+
+        .blob {
+            position: absolute;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden">
+
+    <!-- Background Accents -->
+    <div class="blob bg-blue-200 w-96 h-96 rounded-full top-0 left-0 -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="blob bg-orange-100 w-96 h-96 rounded-full bottom-0 right-0 translate-x-1/2 translate-y-1/2"></div>
+
+    <!-- Header -->
+    <header class="text-center max-w-4xl mx-auto mb-16 relative z-10">
+        <div class="inline-flex items-center justify-center p-3 bg-white rounded-full shadow-md mb-6">
+            <svg class="w-8 h-8 brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 10h.01M10 14h.01M14 10h.01M14 14h.01"></path>
+            </svg>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold brand-navy mb-4 tracking-tight">Databricks AutoML: <span class="brand-orange">The Continuous Monitoring Loop</span></h1>
+        <p class="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Ensure robust, reliable AI by tracking model performance, data drift, and data quality using <span class="font-semibold text-slate-800">Databricks Lakehouse Monitoring</span>.
+        </p>
+    </header>
+
+    <!-- Main Loop Container -->
+    <main class="w-full max-w-6xl relative z-10">
+        
+        <!-- Grid Layout for Steps -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+
+            <!-- Connecting Line (Desktop Only visual guide) -->
+            <div class="hidden lg:block absolute top-1/2 left-0 w-full h-full pointer-events-none z-0">
+                <!-- This SVG draws a connecting path behind the cards -->
+                <svg class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#CBD5E1" />
+                        </marker>
+                    </defs>
+                    <!-- Top Row Flow -->
+                    <path d="M 250 150 L 550 150" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#arrowhead)"/>
+                    <path d="M 550 150 L 850 150" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#arrowhead)"/>
+                    <path d="M 850 150 L 1050 250" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" fill="none" />
+                    
+                    <!-- Bottom Row Flow (Right to Left) -->
+                    <path d="M 1050 300 L 850 450" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" fill="none" marker-end="url(#arrowhead)"/>
+                    <path d="M 850 450 L 550 450" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#arrowhead)"/>
+                    <path d="M 550 450 L 250 450" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" marker-end="url(#arrowhead)"/>
+                    
+                    <!-- Loop Back -->
+                    <path d="M 150 450 C 50 450 50 150 150 150" stroke="#FF3621" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#arrowhead)"/>
+                </svg>
+            </div>
+
+            <!-- STEP 1 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 relative z-10 flex flex-col h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-blue-100">01</span>
+                    <div class="p-2 bg-blue-50 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Register the Model</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Register AutoML's best model to <span class="font-semibold text-blue-600">Unity Catalog</span> or MLflow Model Registry for lifecycle management.</p>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 relative z-10 flex flex-col h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-blue-100">02</span>
+                    <div class="p-2 bg-blue-50 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Deploy Model Serving</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Deploy to a Databricks Model Serving endpoint, exposing it as a REST API for real-time inference.</p>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 relative z-10 flex flex-col h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-blue-100">03</span>
+                    <div class="p-2 bg-blue-50 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Enable Inference Tables</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Automatically log all requests/responses to a <span class="font-semibold text-blue-600">Delta table</span> in Unity Catalog. This is your source of truth.</p>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 relative z-10 flex flex-col h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-blue-100">04</span>
+                    <div class="p-2 bg-blue-50 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Create Lakehouse Monitor</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Configure an 'Inference Profile'. Specify Prediction, Timestamp, and optional Ground Truth Label columns.</p>
+            </div>
+
+            <!-- Row Break for Visual Flow (Desktop) -->
+            
+            <!-- STEP 7 (Placed first visually on 2nd row to create loop effect, or strict order 5-6-7) -->
+            <!-- Actually, let's keep strict order 5-6-7 but use flex order or grid placement to reverse direction if we wanted. 
+                 For simplicity on mobile, we keep DOM order 5,6,7. On Desktop, we just style them. -->
+
+            <!-- STEP 5 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-teal-500 relative z-10 flex flex-col h-full lg:col-start-4 lg:row-start-2 lg:mt-12">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-teal-100">05</span>
+                    <div class="p-2 bg-teal-50 rounded-lg">
+                        <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Monitor Metrics & Dashboards</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Auto-compute drift metrics (Data/Prediction Drift). Visualize in <span class="font-semibold text-teal-600">Databricks AI/BI</span> dashboards.</p>
+            </div>
+
+            <!-- STEP 6 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-lg border-l-4 border-orange-400 relative z-10 flex flex-col h-full lg:col-start-3 lg:row-start-2 lg:mt-12">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-orange-100">06</span>
+                    <div class="p-2 bg-orange-50 rounded-lg">
+                        <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Set Up Alerts</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Create SQL-based alerts. Notify via Slack/PagerDuty if accuracy drops or significant drift is detected.</p>
+            </div>
+
+            <!-- STEP 7 -->
+            <div class="step-card bg-white p-6 rounded-xl shadow-xl border-t-4 border-brand-orange relative z-10 flex flex-col h-full lg:col-start-2 lg:row-start-2 lg:mt-12 transform scale-105 border-2 border-orange-100">
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-brand-orange text-white text-xs px-3 py-1 rounded-full uppercase font-bold tracking-wider">Action</div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl font-bold text-orange-100">07</span>
+                    <div class="p-2 bg-orange-50 rounded-lg">
+                        <svg class="w-6 h-6 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold brand-navy mb-2">Automate Feedback Loop</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Trigger webhook to start a Databricks Job for retraining. <span class="font-bold text-brand-orange">Closes the loop.</span></p>
+                <div class="mt-4 pt-4 border-t border-gray-100 text-xs text-center text-brand-orange font-semibold flex items-center justify-center gap-2">
+                    <span>Restarts at Step 1</span>
+                    <svg class="w-4 h-4 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="mt-20 text-center text-slate-500 text-sm relative z-10">
+        <p>&copy; 2025 nulln∅tes. Concepts represented for educational purposes.</p>
+    </footer>
+
+</body>
+</html>
